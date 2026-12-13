@@ -6,6 +6,7 @@
   let timerMode = "simple"; // 'simple' | 'multi' — also persisted
   let timerLoop = false;
   let timerShortcutsEnabled = true; // keyboard shortcuts on/off, persisted
+  let timerObscureDuration = false; // show "TIMER RUNNING" instead of the countdown, persisted
   const TIMER_DURATION_UNITS = ["minutes", "seconds"];
   const MAX_MULTI_QUEUE = 99; // hard cap on how many items the multi-timer queue can hold
   // The picker's pool of presets, each with its own unit — editable via the
@@ -51,6 +52,7 @@
     if (stored.timerMode === "simple" || stored.timerMode === "multi") timerMode = stored.timerMode;
     if (typeof stored.timerLoop === "boolean") timerLoop = stored.timerLoop;
     if (typeof stored.timerShortcutsEnabled === "boolean") timerShortcutsEnabled = stored.timerShortcutsEnabled;
+    if (typeof stored.timerObscureDuration === "boolean") timerObscureDuration = stored.timerObscureDuration;
     if (
       Array.isArray(stored.timerSavedPresets) &&
       stored.timerSavedPresets.every((p) => (
@@ -82,6 +84,7 @@
         timerMode,
         timerLoop,
         timerShortcutsEnabled,
+        timerObscureDuration,
         timerSavedPresets,
         timerStats,
       }));
@@ -137,6 +140,7 @@
   const timerStatsDurationEl = document.getElementById("timerStatsDuration");
   const timerShortcutsPills = document.querySelectorAll(".timer-shortcuts-pill");
   const timerShortcutsList = document.getElementById("timerShortcutsList");
+  const timerObscurePills = document.querySelectorAll(".timer-obscure-pill");
 
   // Practice timer state. timerMode, timerLoop and timerDurations are
   // declared above and persisted — they're preferences. The rest here is
@@ -695,7 +699,9 @@
   // so tickTimer can tell whether the item has finished.
   function updateTimerCountdownDisplay() {
     const remaining = Math.max(0, Math.ceil(timerItemEndTimes[timerQueueIndex] - timerClockNow()));
-    timerCountdownEl.textContent = formatMinSec(remaining);
+    // The end-time math still runs either way — only the display is hidden.
+    timerCountdownEl.textContent = timerObscureDuration ? "TIMER RUNNING" : formatMinSec(remaining);
+    timerCountdownEl.classList.toggle("obscured", timerObscureDuration);
     return remaining;
   }
 
@@ -809,6 +815,20 @@
     });
   });
 
+  function updateTimerObscureUI() {
+    timerObscurePills.forEach((btn) => {
+      btn.classList.toggle("active", (btn.dataset.timerObscure === "on") === timerObscureDuration);
+    });
+  }
+  timerObscurePills.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      timerObscureDuration = btn.dataset.timerObscure === "on";
+      updateTimerObscureUI();
+      saveSettings();
+      if (timerRunningNow) updateTimerCountdownDisplay(); // apply immediately, not on the next tick
+    });
+  });
+
   // Keyboard shortcuts, all gated by the setting above. Each one just
   // clicks the matching on-screen control so it inherits that control's
   // own guards (e.g. mode switches being ignored mid-countdown) rather
@@ -865,4 +885,5 @@
   updateTimerVolumeUI();
   updateTimerStatsUI();
   updateTimerShortcutsUI();
+  updateTimerObscureUI();
 })();

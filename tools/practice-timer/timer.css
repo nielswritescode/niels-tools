@@ -191,6 +191,9 @@
   font-variant-numeric:tabular-nums;
 }
 .timer-countdown:hover{filter:brightness(1.15);}
+/* "TIMER RUNNING" replaces the digits when the duration is obscured —
+   much wider text, so scale it down to stay on one line. */
+.timer-countdown.obscured{font-size:clamp(24px,7vw,44px); letter-spacing:0.04em;}
 .timer-countdown:focus-visible{outline:2px solid var(--ink); outline-offset:4px;}
 
 /* A brief full-screen flash of "PRACTICE" fired once when a timer queue

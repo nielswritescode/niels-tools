@@ -7,6 +7,7 @@
   let timerLoop = false;
   let timerShortcutsEnabled = true; // keyboard shortcuts on/off, persisted
   let timerObscureDuration = false; // show "TIMER RUNNING" instead of the countdown, persisted
+  let timerBig = false; // running countdown fills almost the whole screen, persisted
   const TIMER_DURATION_UNITS = ["minutes", "seconds"];
   const MAX_MULTI_QUEUE = 99; // hard cap on how many items the multi-timer queue can hold
   // The picker's pool of presets, each with its own unit — editable via the
@@ -53,6 +54,7 @@
     if (typeof stored.timerLoop === "boolean") timerLoop = stored.timerLoop;
     if (typeof stored.timerShortcutsEnabled === "boolean") timerShortcutsEnabled = stored.timerShortcutsEnabled;
     if (typeof stored.timerObscureDuration === "boolean") timerObscureDuration = stored.timerObscureDuration;
+    if (typeof stored.timerBig === "boolean") timerBig = stored.timerBig;
     if (
       Array.isArray(stored.timerSavedPresets) &&
       stored.timerSavedPresets.every((p) => (
@@ -85,6 +87,7 @@
         timerLoop,
         timerShortcutsEnabled,
         timerObscureDuration,
+        timerBig,
         timerSavedPresets,
         timerStats,
       }));
@@ -141,6 +144,7 @@
   const timerShortcutsPills = document.querySelectorAll(".timer-shortcuts-pill");
   const timerShortcutsList = document.getElementById("timerShortcutsList");
   const timerObscurePills = document.querySelectorAll(".timer-obscure-pill");
+  const timerBigPills = document.querySelectorAll(".timer-big-pill");
 
   // Practice timer state. timerMode, timerLoop and timerDurations are
   // declared above and persisted — they're preferences. The rest here is
@@ -690,6 +694,7 @@
     timerRunningNow = false;
     timerRunningEl.hidden = true;
     timerSetup.hidden = false;
+    updateTimerBigUI();
   }
 
   // Recomputes and displays the remaining time for the current queue item
@@ -773,6 +778,7 @@
     timerRunningNow = true;
     timerSetup.hidden = true;
     timerRunningEl.hidden = false;
+    updateTimerBigUI();
     timerRunningSequenceEl.hidden = timerMode !== "multi";
     if (timerMode !== "multi") timerRunningSequenceEl.innerHTML = ""; // clear any squares left from a prior multi-mode run
     // Loop can only be toggled from the setup screen, which is hidden for
@@ -826,6 +832,23 @@
       updateTimerObscureUI();
       saveSettings();
       if (timerRunningNow) updateTimerCountdownDisplay(); // apply immediately, not on the next tick
+    });
+  });
+
+  // Big timer only takes over the screen while a countdown runs — the
+  // picker stays in its normal card. Stop it the usual way: tap the number
+  // (or Space/Esc).
+  function updateTimerBigUI() {
+    timerBigPills.forEach((btn) => {
+      btn.classList.toggle("active", (btn.dataset.timerBig === "on") === timerBig);
+    });
+    document.body.classList.toggle("timer-big", timerBig && timerRunningNow);
+  }
+  timerBigPills.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      timerBig = btn.dataset.timerBig === "on";
+      updateTimerBigUI();
+      saveSettings();
     });
   });
 
@@ -886,4 +909,5 @@
   updateTimerStatsUI();
   updateTimerShortcutsUI();
   updateTimerObscureUI();
+  updateTimerBigUI();
 })();

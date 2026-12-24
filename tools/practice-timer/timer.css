@@ -196,6 +196,26 @@
 .timer-countdown.obscured{font-size:clamp(24px,7vw,44px); letter-spacing:0.04em;}
 .timer-countdown:focus-visible{outline:2px solid var(--ink); outline-offset:4px;}
 
+/* "Big timer" setting: while a countdown runs, the card covers the whole
+   viewport and the digits are sized off both axes, so even "25:00" fits
+   a phone in portrait. body.timer-big is set by updateTimerBigUI(). */
+body.timer-big{overflow:hidden;}
+body.timer-big .timer-card{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  max-width:none;
+  margin:0;
+  border:none;
+  border-radius:0;
+  justify-content:center;
+}
+body.timer-big .timer-card > .row{display:none;} /* mode pills */
+body.timer-big .timer-running{flex:1; justify-content:center; gap:3vh;}
+body.timer-big .timer-countdown{font-size:min(32vw,72vh);}
+body.timer-big .timer-countdown.obscured{font-size:min(10vw,30vh);}
+body.timer-big .timer-square{width:56px; height:56px; font-size:15px;}
+
 /* A brief full-screen flash of "PRACTICE" fired once when a timer queue
    actually starts (not on each item within a multi-timer sequence) —
    purely decorative, so pointer-events:none and aria-hidden keep it out of

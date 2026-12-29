@@ -139,6 +139,7 @@
   const timerRunningSequenceEl = document.getElementById("timerRunningSequence");
   const timerLoopIndicator = document.getElementById("timerLoopIndicator");
   const timerCountdownEl = document.getElementById("timerCountdown");
+  const timerMinimizeBtn = document.getElementById("timerMinimizeBtn");
   const timerStatsCountEl = document.getElementById("timerStatsCount");
   const timerStatsDurationEl = document.getElementById("timerStatsDuration");
   const timerShortcutsPills = document.querySelectorAll(".timer-shortcuts-pill");
@@ -155,6 +156,7 @@
   let timerSequenceBuildMode = false; // toggled by "Add sequence" — building a sub-sequence to repeat and insert
   let timerSubSequenceItems = []; // the sub-sequence currently being built
   let timerRunningNow = false;
+  let timerBigMinimized = false; // big timer shrunk back to the card for this run only
   let timerIntervalId = null;
   let timerActiveQueue = [];
   let timerQueueIndex = 0;
@@ -776,6 +778,7 @@
     timerQueueIndex = 0;
     timerItemEndTimes = scheduleQueueSounds(queue);
     timerRunningNow = true;
+    timerBigMinimized = false; // every new run starts big again
     timerSetup.hidden = true;
     timerRunningEl.hidden = false;
     updateTimerBigUI();
@@ -842,8 +845,20 @@
     timerBigPills.forEach((btn) => {
       btn.classList.toggle("active", (btn.dataset.timerBig === "on") === timerBig);
     });
-    document.body.classList.toggle("timer-big", timerBig && timerRunningNow);
+    const bigActive = timerBig && timerRunningNow;
+    const showBig = bigActive && !timerBigMinimized;
+    document.body.classList.toggle("timer-big", showBig);
+    // One small corner button toggles between big and minimized for the
+    // current run; it doesn't touch the persisted setting.
+    timerMinimizeBtn.hidden = !bigActive;
+    timerMinimizeBtn.innerHTML = showBig ? "&#8722;" : "&#10530;";
+    timerMinimizeBtn.setAttribute("aria-label", showBig ? "Minimize big timer" : "Restore big timer");
+    timerMinimizeBtn.title = showBig ? "Minimize" : "Restore";
   }
+  timerMinimizeBtn.addEventListener("click", () => {
+    timerBigMinimized = !timerBigMinimized;
+    updateTimerBigUI();
+  });
   timerBigPills.forEach((btn) => {
     btn.addEventListener("click", () => {
       timerBig = btn.dataset.timerBig === "on";

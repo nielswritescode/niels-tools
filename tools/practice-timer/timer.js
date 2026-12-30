@@ -883,7 +883,18 @@
 
     const key = e.key.toLowerCase();
     let handled = true;
-    if (timerRunningNow) {
+    // O and B work both while running and in setup.
+    if (key === "o") {
+      document.querySelector(`.timer-obscure-pill[data-timer-obscure="${timerObscureDuration ? "off" : "on"}"]`).click();
+    } else if (key === "b") {
+      // Mid-run with big timer on: minimize/restore just this run.
+      // Otherwise: flip the Big timer setting itself.
+      if (timerRunningNow && timerBig) timerMinimizeBtn.click();
+      else {
+        timerBigMinimized = false;
+        document.querySelector(`.timer-big-pill[data-timer-big="${timerBig ? "off" : "on"}"]`).click();
+      }
+    } else if (timerRunningNow) {
       if (key === " " || key === "escape") timerCountdownEl.click();
       else handled = false;
     } else if (key >= "1" && key <= "9") {
